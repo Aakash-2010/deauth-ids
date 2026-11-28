@@ -4,6 +4,7 @@ scikit-learn>=1.3
 joblib>=1.3
 matplotlib>=3.7
 PyYAML>=6.0
+imbalanced-learn>=0.12   # SMOTE-NC class balancing (detectors/ml.py)
 pytest>=7.0
 # Live mode only (optional; needs monitor-mode NIC + root):
 # scapy>=2.5

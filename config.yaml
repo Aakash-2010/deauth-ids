@@ -54,6 +54,12 @@ rules:                     # rule-based detector thresholds (no training)
   seq_delta_threshold: 50        # sequence-number gap vs. expected next value
   rssi_deviation_threshold: 10   # dB away from the source's rolling-mean RSSI
 
+balance:                   # applied to the TRAINING split only; val/test/holdout keep real ratios
+  method: smote_nc         # none | smote_nc (oversampling: keeps every real row, adds synthetic attacks)
+  sampling_strategy: 1.0   # attacks : normals after resampling (1.0 = fully balanced)
+  k_neighbors: 5
+  categorical: [is_mgmt_deauth, is_mgmt_disassoc, reason_code]   # rest are treated as numeric
+
 models:                    # sklearn kwargs; random_state is injected from `seed`
   random_forest:
     n_estimators: 100

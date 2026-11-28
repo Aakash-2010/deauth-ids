@@ -5,7 +5,15 @@ Gradient Boosting, MLP) for 802.11 deauthentication attacks. Every detector read
 feature matrix**, built by the same code, so any difference in performance comes from the
 detection method alone. A mitigation module responds when an attack is detected.
 
-Stack: Python 3, pandas, numpy, scikit-learn, joblib, matplotlib, PyYAML (and scapy for the live stub only).
+Stack: Python 3, pandas, numpy, scikit-learn, imbalanced-learn (SMOTE-NC only), joblib, matplotlib,
+PyYAML (and scapy for the live stub only).
+
+The repo has two parts:
+
+- **The pipeline** (`main.py` and the packages below) is the modular system: shared features,
+  detectors, mitigation responder, CLI, tests.
+- **The notebook** (`AWID3_Deauth_RuleVsML.ipynb`) holds the research experiments. It has its
+  own, larger feature set and is where the reported results come from. See [Notebook](#notebook).
 
 ## Setup
 
@@ -116,17 +124,28 @@ only look backward in time. This means the same code also works online in the li
 | Evaluation | `evaluate/metrics.py` |
 | Orchestration / CLI | `main.py`, configured by `config.yaml` |
 
-## Notes for the paper
+## Notebook
 
-- **Fairness.** Both kinds of detector receive exactly `df[FEATURES]`. The MLP's
-  StandardScaler is part of the MLP model, not part of the shared features.
-- **Rule thresholds** are read from `config.yaml` every time detectors are scored, so you don't
-  need to retrain after changing them. Tune them against the validation numbers.
-- **Split choice.** With `shuffle_split: true`, frames from the same attack burst can land in
-  train, validation and test, which makes the ML scores look better than they are. The holdout
-  files avoid this, so treat the **holdout** numbers as the headline result.
-- **Reproducibility.** The single `seed` controls the generator, the split and every model.
-- **Mitigation limit.** Software can't make a victim's NIC ignore a well-formed deauth frame.
-  Attackers usually spoof the AP's own MAC, so blocking by MAC is weak. That's why the AP's
-  BSSID goes in `mitigation.protected_macs`. The real protocol fix is **802.11w / PMF**, which
-  is mandatory in WPA3.
+`AWID3_Deauth_RuleVsML.ipynb` compares the rule-based and ML detectors (Random Forest,
+HistGradientBoosting, Logistic Regression) on AWID3. It is self-contained and doesn't import the
+pipeline packages.
+
+- **Two feature sets.** *Full* includes frame type, subtype and reason code, which make deauth
+  trivially detectable. *Behavioral* drops those three, so detectors must rely on timing, sequence
+  numbers, RSSI and rate.
+- **Two protocols.** A is a random 70/30 split. B trains on sessions 21–29 and tests on unseen
+  sessions 30–32.
+- **Part 1** (sections 1–12): baseline comparison, feature importance, mitigation simulation.
+- **Part 2** (sections 2.1–2.10): corrected RSSI, a multi-condition rule, leakage check (with a
+  seed check in 2.3b), deauth-to-disassociation test, balancing ablation, speed, fixed
+  false-alarm operating points, leave-one-session-out, and a full 33-file run. Part 2 runs on its
+  own and takes about an hour on a 16-thread machine.
+
+SMOTE-NC is applied to the **training rows only**; validation and test keep the real attack rate.
+
+**Data.** Put `deauth.zip` (the AWID3 Deauth CSVs) next to the notebook or in `data/awid3/`.
+Section 2.4 also needs the Disassociation CSVs (`Disas_28.csv` .. `Disas_40.csv`) in
+`disas_data/`. Outputs go to `results/` and `results/improvements/`. The data and outputs are
+git-ignored.
+
+**Packages.** `requirements.txt` plus Jupyter (`pip install notebook`).

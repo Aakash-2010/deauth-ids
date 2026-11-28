@@ -5,3 +5,26 @@ models/
 outputs/
 data/awid3/
 data/sample/
+
+# Raw datasets / own captures (large; own captures contain real MAC addresses)
+deauth.zip
+disas_data/
+*.pcap
+*.pcapng
+*.cap
+capture.csv
+
+# Notebook outputs / caches
+results/
+.ipynb_checkpoints/
+
+# Private: team log, paper drafts, slides (honor-code material)
+PROJECT_LOG.md
+*.docx
+*.pptx
+
+# Secrets / local tool settings
+.env
+*.env
+.vscode/
+.claude/
